@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Ligend</string>
+    <string name="app_subtitle">Ligend · стойкий к блокировкам VPN</string>
+    <string name="connect">ПОДКЛЮЧИТЬ</string>
+    <string name="disconnect">ОТКЛЮЧИТЬ</string>
+    <string name="connecting">Подключение…</string>
+    <string name="status_disconnected">Защита отключена</string>
+    <string name="status_connected">Защита активна</string>
+    <string name="status_connecting">Установка туннеля…</string>
+    
+    <string name="traffic_download">Скачано</string>
+    <string name="traffic_upload">Отдано</string>
+    <string name="session_duration">Время сессии</string>
+    <string name="server_location">Локация сервера</string>
+    <string name="server_address">Адрес сервера</string>
+    <string name="port">Порт</string>
+    <string name="secret_path">Секретный путь</string>
+    <string name="secret_key">Секретный ключ (Base64)</string>
+    <string name="use_cdn">Использовать CDN (Cloudflare)</string>
+    <string name="connections">Количество соединений</string>
+    <string name="save">СОХРАНИТЬ НАСТРОЙКИ</string>
+    <string name="protocol_badge">Ligend v2</string>
+</resources>

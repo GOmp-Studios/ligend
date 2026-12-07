@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Ligend Panel</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#17181c;--muted:#6b7080;--line:#e3e5ea;--accent:#4f5bd5;--accent-fg:#fff;--ok:#1f9d61;--warn:#c98a0b;--bad:#d64545;--chip:#eef0f6;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e8eaf0;--muted:#8b91a1;--line:#272b35;--accent:#7b86f0;--accent-fg:#0f1115;--chip:#222632;--shadow:none}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.hidden{display:none!important}
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-weight:700;font-size:16px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.logo i{width:10px;height:10px;border-radius:3px;background:var(--accent);display:inline-block}
+.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}
+.tab{border:0;background:none;padding:7px 12px;border-radius:8px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--chip);color:var(--fg);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.stat .v{font-size:22px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .s{color:var(--muted);font-size:12px;margin-top:2px}
+.bar{height:6px;background:var(--chip);border-radius:4px;overflow:hidden;margin-top:8px}.bar>div{height:100%;background:var(--accent)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 8px;font-size:13px}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label.f{display:block;margin-bottom:12px}label.f>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.hint{font-size:12px;color:var(--muted);margin-top:3px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--line);margin-right:8px}.dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+.chip{display:inline-block;padding:1px 8px;border-radius:20px;background:var(--chip);font-size:12px;color:var(--muted)}
+.chip.bad{color:var(--bad)}.chip.warn{color:var(--warn)}.chip.ok{color:var(--ok)}
+.sw{position:relative;width:36px;height:20px;display:inline-block}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:20px;cursor:pointer;transition:.15s}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(16px)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:20}
+.modal .card{width:100%;max-width:520px}
+.modal h3{margin:0 0 16px}
+.share{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.share img{width:140px;height:140px;border-radius:8px;background:#fff;padding:6px;flex:none}
+.share .t{flex:1;min-width:0}
+.mono{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all;background:var(--chip);padding:6px 8px;border-radius:6px;margin:6px 0;max-height:72px;overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:30;max-width:90vw}
+.login{max-width:360px;margin:12vh auto}
+h2{font-size:18px;margin:0 0 14px}
+.sec{margin-top:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.err{color:var(--bad);margin-bottom:10px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.hide-sm{display:none}td,th{padding:8px 6px}.share{flex-direction:column}.share img{width:180px;height:180px}main{padding:12px}}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <div class="card">
+    <div class="logo" style="margin-bottom:16px"><i></i>Ligend Panel</div>
+    <div id="lerr" class="err hidden"></div>
+    <form id="lform">
+      <label class="f"><span>Логин</span><input type="text" id="luser" autocomplete="username" required></label>
+      <label class="f"><span>Пароль</span><input type="password" id="lpass" autocomplete="current-password" required></label>
+      <button class="btn pri" style="width:100%">Войти</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="top">
+    <div class="logo"><i></i>Ligend</div>
+    <nav class="tabs">
+      <button class="tab on" data-t="dash">Обзор</button>
+      <button class="tab" data-t="clients">Клиенты</button>
+      <button class="tab" data-t="settings">Настройки</button>
+    </nav>
+    <button class="btn sm" id="logout">Выйти</button>
+  </div>
+  <main>
+    <section id="t-dash">
+      <div class="grid" id="stats"></div>
+    </section>
+
+    <section id="t-clients" class="hidden">
+      <div class="row" style="margin-bottom:12px">
+        <input type="text" id="search" placeholder="Поиск по имени" style="max-width:260px">
+        <span class="sp"></span>
+        <button class="btn pri" id="add">+ Добавить клиента</button>
+      </div>
+      <div class="card" style="padding:4px 8px;overflow-x:auto">
+        <table>
+          <thead><tr><th>Клиент</th><th>Трафик</th><th class="hide-sm">Истекает</th><th>Вкл</th><th></th></tr></thead>
+          <tbody id="clist"></tbody>
+        </table>
+        <div id="cempty" class="hidden" style="padding:28px;text-align:center;color:var(--muted)">Клиентов пока нет. Добавьте первого.</div>
+      </div>
+    </section>
+
+    <section id="t-settings" class="hidden">
+      <form id="sform" class="card">
+        <h2>Сервер</h2>
+        <div class="two">
+          <label class="f"><span>Домен</span><input type="text" name="domain"><div class="hint">A-запись должна указывать на этот сервер</div></label>
+          <label class="f"><span>CDN-хост (необязательно)</span><input type="text" name="cdn_host" placeholder="cdn.example.com"><div class="hint">Поддомен через Cloudflare. Даст клиентам запасную ссылку</div></label>
+          <label class="f"><span>Порт HTTPS</span><input type="number" name="port"></label>
+          <label class="f"><span>Порт HTTP (сертификат и редирект, 0 — выкл.)</span><input type="number" name="http_port"></label>
+          <label class="f"><span>Секретный путь туннеля</span><input type="text" name="path"></label>
+          <label class="f"><span>Путь подписок</span><input type="text" name="sub_path"></label>
+          <label class="f"><span>TLS-отпечаток в ссылках</span>
+            <select name="fp"><option value="">chrome</option><option>firefox</option><option>safari</option><option>ios</option><option>edge</option><option>random</option></select></label>
+          <label class="f"><span>Свой сайт-прикрытие (папка, пусто — встроенный)</span><input type="text" name="web_root"></label>
+        </div>
+        <h2 class="sec">Панель и сертификат</h2>
+        <div class="two">
+          <label class="f"><span>Порт панели</span><input type="number" name="panel_port"></label>
+          <label class="f"><span>Путь панели</span><input type="text" name="panel_path"></label>
+          <label class="f"><span>E-mail для Let's Encrypt</span><input type="text" name="acme_email"></label>
+          <label class="f"><span>Доступ клиентов к локальным сетям сервера</span>
+            <select name="allow_private"><option value="">Запрещён (рекомендуется)</option><option value="1">Разрешён</option></select></label>
+          <label class="f"><span>Файл сертификата (вместо Let's Encrypt)</span><input type="text" name="cert_file"></label>
+          <label class="f"><span>Файл ключа</span><input type="text" name="key_file"></label>
+        </div>
+        <div class="row"><button class="btn pri">Сохранить</button><button type="button" class="btn" id="restart">Перезапустить сервер</button>
+          <span class="hint">Порты, пути, домен и сертификат применяются после перезапуска</span></div>
+      </form>
+      <form id="pform" class="card sec">
+        <h2>Администратор</h2>
+        <div class="two">
+          <label class="f"><span>Логин</span><input type="text" name="user" autocomplete="username"></label>
+          <label class="f"><span>Текущий пароль</span><input type="password" name="old" autocomplete="current-password"></label>
+          <label class="f"><span>Новый пароль (от 8 символов)</span><input type="password" name="new" autocomplete="new-password"></label>
+        </div>
+        <button class="btn pri">Сменить</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div id="cmodal" class="modal hidden">
+  <form class="card" id="cform">
+    <h3 id="ctitle">Новый клиент</h3>
+    <label class="f"><span>Имя</span><input type="text" name="name" maxlength="64" required></label>
+    <div class="two">
+      <label class="f"><span>Лимит трафика, ГБ (0 — без лимита)</span><input type="number" name="limit" min="0" step="0.1" value="0"></label>
+      <label class="f"><span>Действует до (пусто — бессрочно)</span><input type="date" name="expire"></label>
+    </div>
+    <label class="f"><span>Заметка</span><input type="text" name="note"></label>
+    <label class="row" style="margin-bottom:16px"><span class="sw"><input type="checkbox" name="enabled" checked><span></span></span> Включён</label>
+    <div class="row"><span class="sp"></span><button type="button" class="btn" data-close>Отмена</button><button class="btn pri">Сохранить</button></div>
+  </form>
+</div>
+
+<div id="smodal" class="modal hidden">
+  <div class="card">
+    <div class="row"><h3 id="stitle" style="margin:0">Подключение</h3><span class="sp"></span><button class="btn sm" data-close>✕</button></div>
+    <div id="sbody" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+const BASE = "{{BASE}}";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let clients = [], prevNet = null, timer = null;
+
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function fmtBytes(n){if(!n)return"0 Б";const u=["Б","КБ","МБ","ГБ","ТБ"];let i=0;while(n>=1024&&i<u.length-1){n/=1024;i++}return(n>=100||i==0?n.toFixed(0):n.toFixed(1))+" "+u[i]}
+function fmtDur(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?`${d} д ${h} ч`:h?`${h} ч ${m} мин`:`${m} мин`}
+
+async function api(path, opt={}){
+  const o={method:opt.method||"GET",headers:{"X-Ligend":"1"}};
+  if(opt.body!==undefined){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(opt.body)}
+  const r=await fetch(BASE+path,o);
+  if(r.status===401&&path!=="/api/login"){showLogin();throw new Error("unauthorized")}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||r.statusText);
+  return j;
+}
+
+function showLogin(){clearInterval(timer);$("#app").classList.add("hidden");$("#login").classList.remove("hidden")}
+function showApp(){$("#login").classList.add("hidden");$("#app").classList.remove("hidden");loadStatus();timer=setInterval(()=>{if(!$("#t-dash").classList.contains("hidden"))loadStatus();if(!$("#t-clients").classList.contains("hidden"))loadClients(true)},3000)}
+
+$("#lform").onsubmit=async e=>{e.preventDefault();$("#lerr").classList.add("hidden");
+  try{await api("/api/login",{method:"POST",body:{user:$("#luser").value,pass:$("#lpass").value}});showApp()}
+  catch(err){$("#lerr").textContent=err.message;$("#lerr").classList.remove("hidden")}};
+$("#logout").onclick=async()=>{await api("/api/logout",{method:"POST"}).catch(()=>{});showLogin()};
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  for(const t of["dash","clients","settings"])$("#t-"+t).classList.toggle("hidden",t!==b.dataset.t);
+  if(b.dataset.t==="clients")loadClients();if(b.dataset.t==="settings")loadSettings();if(b.dataset.t==="dash")loadStatus();
+});
+
+async function loadStatus(){
+  const s=await api("/api/status");
+  let rx="—",tx="—";
+  if(prevNet&&s.time>prevNet.time){const dt=(s.time-prevNet.time)/1000;rx=fmtBytes((s.net_rx-prevNet.rx)/dt)+"/с";tx=fmtBytes((s.net_tx-prevNet.tx)/dt)+"/с"}
+  prevNet={rx:s.net_rx,tx:s.net_tx,time:s.time};
+  const mem=s.mem_total?Math.round(s.mem_used/s.mem_total*100):0;
+  const cards=[
+    ["Онлайн",s.online,`${s.conns} соединений · ${s.clients} клиентов`],
+    ["Трафик клиентов",fmtBytes(s.total_up+s.total_down),`↑ ${fmtBytes(s.total_up)} · ↓ ${fmtBytes(s.total_down)}`],
+    ["Сеть сейчас",`↓ ${rx}`,`↑ ${tx}`],
+    ["Нагрузка CPU",s.load.toFixed(2),`${s.cpus} ядер`,Math.min(100,s.load/s.cpus*100)],
+    ["Память",mem+"%",`${fmtBytes(s.mem_used)} из ${fmtBytes(s.mem_total)}`,mem],
+    ["Аптайм",fmtDur(s.uptime),`Сервер: ${fmtDur(s.sys_uptime)}`],
+    ["Домен",esc(s.domain)||"—",`Ligend ${esc(s.version)}`],
+  ];
+  $("#stats").innerHTML=cards.map(([k,v,sub,bar])=>`<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div>${bar!==undefined?`<div class="bar"><div style="width:${bar}%"></div></div>`:""}</div>`).join("");
+}
+
+function expiryChip(c){
+  if(!c.expire_at)return'<span class="chip">бессрочно</span>';
+  const left=c.expire_at*1000-Date.now(),d=new Date(c.expire_at*1000).toLocaleDateString("ru-RU");
+  if(left<=0)return`<span class="chip bad">истёк ${d}</span>`;
+  return`<span class="chip ${left<3*864e5?"warn":""}">${d}</span>`;
+}
+
+async function loadClients(quiet){
+  try{clients=await api("/api/clients")}catch(e){if(!quiet)toast(e.message);return}
+  const q=$("#search").value.trim().toLowerCase();
+  const list=clients.filter(c=>!q||c.name.toLowerCase().includes(q));
+  $("#cempty").classList.toggle("hidden",clients.length>0);
+  $("#clist").innerHTML=list.map(c=>{
+    const used=c.up+c.down,pct=c.limit_bytes?Math.min(100,used/c.limit_bytes*100):0;
+    const over=c.limit_bytes&&used>=c.limit_bytes;
+    return`<tr>
+      <td><span class="dot ${c.online?"on":""}" title="${c.online?c.online+" соединений":"офлайн"}"></span><b>${esc(c.name)}</b>${c.note?`<div class="hint">${esc(c.note)}</div>`:""}</td>
+      <td style="min-width:140px"><span class="${over?"chip bad":""}">${fmtBytes(used)}${c.limit_bytes?" / "+fmtBytes(c.limit_bytes):""}</span>
+        <div class="hint">↑ ${fmtBytes(c.up)} · ↓ ${fmtBytes(c.down)}</div>${c.limit_bytes?`<div class="bar"><div style="width:${pct}%"></div></div>`:""}</td>
+      <td class="hide-sm">${expiryChip(c)}</td>
+      <td><label class="sw"><input type="checkbox" ${c.enabled?"checked":""} data-toggle="${c.id}"><span></span></label></td>
+      <td style="text-align:right;white-space:nowrap">
+        <button class="btn sm pri" data-share="${c.id}">Ключ</button>
+        <button class="btn sm" data-edit="${c.id}">Изм.</button>
+        <button class="btn sm" data-more="${c.id}">⋯</button>
+      </td></tr>`}).join("");
+}
+$("#search").oninput=()=>loadClients(true);
+
+const modal=(id,show)=>$(id).classList.toggle("hidden",!show);
+document.querySelectorAll(".modal").forEach(m=>{m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))m.classList.add("hidden")})});
+
+let editing=0;
+function openEdit(c){
+  editing=c?c.id:0;const f=$("#cform");
+  $("#ctitle").textContent=c?"Клиент: "+c.name:"Новый клиент";
+  f.name.value=c?c.name:"";f.note.value=c?c.note:"";f.enabled.checked=c?c.enabled:true;
+  f.limit.value=c&&c.limit_bytes?+(c.limit_bytes/1073741824).toFixed(2):0;
+  f.expire.value=c&&c.expire_at?new Date(c.expire_at*1000).toISOString().slice(0,10):"";
+  modal("#cmodal",true);f.name.focus();
+}
+$("#add").onclick=()=>openEdit(null);
+$("#cform").onsubmit=async e=>{e.preventDefault();const f=e.target;
+  const body={name:f.name.value,note:f.note.value,enabled:f.enabled.checked,
+    limit_bytes:Math.round(parseFloat(f.limit.value||0)*1073741824),
+    expire_at:f.expire.value?Math.floor(new Date(f.expire.value+"T23:59:59").getTime()/1000):0};
+  try{const c=await api(editing?"/api/clients/"+editing:"/api/clients",{method:editing?"PUT":"POST",body});
+    modal("#cmodal",false);await loadClients();if(!editing)openShare(clients.find(x=>x.id===c.id))}catch(err){toast(err.message)}};
+
+function copy(text){navigator.clipboard.writeText(text).then(()=>toast("Скопировано"),()=>toast("Не удалось скопировать"))}
+
+function openShare(c){
+  if(!c)return;
+  $("#stitle").textContent=c.name;
+  const items=c.links.map((l,i)=>({title:i===0?"Ключ (прямое подключение)":"Ключ через CDN (запасной)",text:l,qr:`/api/clients/${c.id}/qr?i=${i}`}));
+  if(c.sub_url)items.unshift({title:"Подписка — обновляется сама, рекомендуется",text:c.sub_url,qr:`/api/clients/${c.id}/qr?sub=1`});
+  $("#sbody").innerHTML=`<p class="hint" style="margin-top:0">Вставьте ключ или подписку в приложение Ligend или отсканируйте QR-код.</p>`+
+    items.map((it,i)=>`<div class="share"><img alt="QR" src="${BASE+it.qr}&t=${Date.now()}"><div class="t"><b>${it.title}</b><div class="mono">${esc(it.text)}</div><button class="btn sm pri" data-copy="${i}">Копировать</button></div></div>`).join("");
+  $("#sbody").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copy(items[b.dataset.copy].text));
+  modal("#smodal",true);
+}
+
+function openMore(c){
+  $("#stitle").textContent=c.name;
+  $("#sbody").innerHTML=`<div class="row" style="flex-direction:column;align-items:stretch">
+    <button class="btn" data-a="reset">Сбросить счётчик трафика</button>
+    <button class="btn" data-a="regen">Выпустить новый ключ (старые ссылки перестанут работать)</button>
+    <button class="btn danger" data-a="delete">Удалить клиента</button></div>`;
+  $("#sbody").querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a;
+    const ask={reset:"Сбросить трафик клиента «"+c.name+"»?",regen:"Выпустить новый ключ? Клиенту понадобится новая ссылка.",delete:"Удалить клиента «"+c.name+"»?"}[a];
+    if(!confirm(ask))return;
+    try{if(a==="delete")await api("/api/clients/"+c.id,{method:"DELETE"});else await api(`/api/clients/${c.id}/${a}`,{method:"POST"});
+      modal("#smodal",false);await loadClients();toast("Готово");if(a==="regen")openShare(clients.find(x=>x.id===c.id))}catch(e){toast(e.message)}});
+  modal("#smodal",true);
+}
+
+$("#clist").addEventListener("click",e=>{
+  const t=e.target.closest("[data-share],[data-edit],[data-more]");if(!t)return;
+  const c=clients.find(x=>x.id==(t.dataset.share||t.dataset.edit||t.dataset.more));
+  if(t.dataset.share)openShare(c);else if(t.dataset.edit)openEdit(c);else openMore(c);
+});
+$("#clist").addEventListener("change",async e=>{
+  const id=e.target.dataset.toggle;if(!id)return;const c=clients.find(x=>x.id==id);
+  try{await api("/api/clients/"+id,{method:"PUT",body:{...c,enabled:e.target.checked}});loadClients(true)}catch(err){toast(err.message);e.target.checked=!e.target.checked}
+});
+
+async function loadSettings(){
+  const s=await api("/api/settings");const f=$("#sform");
+  for(const el of f.elements)if(el.name)el.value=s[el.name]??"";
+  $("#pform").user.value=s.admin_user||"";
+}
+$("#sform").onsubmit=async e=>{e.preventDefault();const body={};
+  for(const el of e.target.elements)if(el.name)body[el.name]=el.value;
+  try{await api("/api/settings",{method:"PUT",body});toast("Сохранено. Изменения портов и путей вступят в силу после перезапуска")}catch(err){toast(err.message)}};
+$("#restart").onclick=async()=>{if(!confirm("Перезапустить сервер? Клиенты переподключатся автоматически."))return;
+  await api("/api/restart",{method:"POST"}).catch(()=>{});toast("Перезапуск… Если меняли порт или путь панели, откройте новый адрес.");setTimeout(()=>location.reload(),4000)};
+$("#pform").onsubmit=async e=>{e.preventDefault();const f=e.target;
+  try{await api("/api/password",{method:"POST",body:{user:f.user.value,old:f.old.value,new:f.new.value}});toast("Данные администратора изменены");f.old.value=f.new.value=""}catch(err){toast(err.message)}};
+
+api("/api/status").then(showApp).catch(()=>showLogin());
+</script>
+</body>
+</html>

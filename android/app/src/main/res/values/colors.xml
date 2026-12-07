@@ -1,0 +1,30 @@
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_dark">#111214</color>
+    <color name="card_bg">#191A1D</color>
+    <color name="card_bg_elevated">#1A2234</color>
+    <color name="card_border">#243046</color>
+    <color name="card_border_glow">#00E5FF</color>
+
+    <!-- Accents & Gradients for GOmp Studios -->
+    <color name="neon_cyan">#00E5FF</color>
+    <color name="neon_blue">#0091FF</color>
+    <color name="purple_accent">#7C4DFF</color>
+    <color name="purple_dark">#5326C2</color>
+    <color name="emerald_green">#00E676</color>
+    <color name="emerald_green_dark">#00A854</color>
+    <color name="amber_warning">#FFD600</color>
+    <color name="ruby_red">#FF3B30</color>
+    <color name="ruby_red_dark">#C62828</color>
+
+    <!-- Text -->
+    <color name="text_primary">#F1F1EE</color>
+    <color name="text_secondary">#8C99B0</color>
+    <color name="text_muted">#505E77</color>
+
+    <!-- Material Theme Mapping -->
+    <color name="colorPrimary">#00E5FF</color>
+    <color name="colorOnPrimary">#0A0D14</color>
+    <color name="colorSurface">#0A0D14</color>
+    <color name="colorOnSurface">#F4F7FB</color>
+</resources>

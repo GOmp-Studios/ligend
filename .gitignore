@@ -1,0 +1,25 @@
+# сборка
+dist/
+build/
+*.apk
+*.aar
+*.jar
+*.exe
+*.syso
+*.xcframework
+# Android / Gradle
+.gradle/
+local.properties
+android/app/libs/
+android/app/build/
+# данные и ключи
+*.db
+*.pem
+*.key
+credentials
+.env
+# редакторы и ОС
+.idea/
+.vscode/
+.DS_Store
+.superdesign/
