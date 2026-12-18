@@ -76,7 +76,7 @@ func (e *endpoint) transport() *http2.Transport {
 		DisableCompression: true,
 		ReadIdleTimeout:    time.Duration(t.PingIdleSec) * time.Second,
 		PingTimeout:        time.Duration(t.PingTimeoutSec) * time.Second,
-		WriteByteTimeout:   20 * time.Second,
+		WriteByteTimeout:   time.Duration(t.WriteTimeoutSec) * time.Second,
 	}
 	e.born = time.Now()
 	e.life = time.Duration(t.LifeMinMin+mrand.IntN(t.LifeMaxMin-t.LifeMinMin+1)) * time.Minute

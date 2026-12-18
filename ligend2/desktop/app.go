@@ -440,7 +440,7 @@ func (a *App) connect(gen int, ls []*protocol.Link, vl *vless.Link, mode string,
 		bd = newBoundDialer(ls)
 		dial = bd.Dial
 	} else {
-		dial = (&net.Dialer{KeepAlive: 30 * time.Second}).DialContext
+		dial = (&net.Dialer{KeepAlive: client.KeepAlive()}).DialContext
 	}
 	var c *client.Client
 	var vx *xray.Client
@@ -490,6 +490,9 @@ func (a *App) connect(gen int, ls []*protocol.Link, vl *vless.Link, mode string,
 	var err error
 
 	rd := &routed{c: be, r: route.New(set.routeConfig()), direct: dial}
+	if set.dnsVPN() {
+		rd.dns = route.NewDNSGuard(set.DNS)
+	}
 	if bd != nil {
 		rd.udp = bd.listenUDP
 	}

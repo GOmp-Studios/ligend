@@ -41,6 +41,7 @@ type Settings struct {
 	DNS         []string `json:"dns"`          // DNS servers of the tunnel adapter
 	MTU         int      `json:"mtu"`          // tunnel adapter MTU
 	IPv6        bool     `json:"ipv6"`         // capture IPv6 too; off = IPv6 bypasses the VPN
+	DNSVPN      *bool    `json:"dns_vpn"`      // every plain DNS query goes through the VPN (no provider DNS leak)
 	ProxyPort   int      `json:"proxy_port"`   // local proxy port in "browsers only" mode
 
 	DirectDomains []string `json:"direct_domains"`
@@ -82,7 +83,13 @@ func isCIDR(s string) bool {
 }
 
 // clean puts every value into its allowed range.
+func (s Settings) dnsVPN() bool { return s.DNSVPN == nil || *s.DNSVPN }
+
 func (s Settings) clean() Settings {
+	if s.DNSVPN == nil {
+		t := true
+		s.DNSVPN = &t
+	}
 	if s.Route != route.ModeAll {
 		s.Route = route.ModeSmart
 	}

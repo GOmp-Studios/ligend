@@ -65,17 +65,18 @@ class LigendVpnService : VpnService() {
         connectionState.value = ConnectionState.Connecting
         scope.launch {
             val tun = try {
-                Builder()
+                val settingsJson = Profiles.settings(this@LigendVpnService)
+                val b = Builder()
                     .setSession("Ligend")
                     .setMtu(MTU)
                     .addAddress("172.19.0.1", 30)
                     .addRoute("0.0.0.0", 0)
                     .addAddress("fdfe:dcba:9876::1", 126)
                     .addRoute("::", 0)
-                    .addDnsServer("1.1.1.1")
-                    .addDnsServer("8.8.8.8")
                     .addDisallowedApplication(packageName)
-                    .establish()
+                val dns = JSONObject(settingsJson).optJSONArray("dns")
+                for (i in 0 until (dns?.length() ?: 0)) b.addDnsServer(dns!!.getString(i))
+                b.establish()
             } catch (e: Exception) {
                 null
             }

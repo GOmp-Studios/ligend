@@ -28,6 +28,15 @@ var padChunks, padMin, padMax atomic.Int32
 
 func init() { SetPadding(8, 200, 1300) }
 
+// chunkMax is the largest data part of one chunk this side writes (at most MaxChunk).
+var chunkMax atomic.Int32
+
+func init() { chunkMax.Store(MaxChunk) }
+
+// SetChunk limits how much data one written chunk carries; smaller chunks
+// help on networks that drop or stall large bursts.
+func SetChunk(bytes int) { chunkMax.Store(int32(max(512, min(bytes, MaxChunk)))) }
+
 func SetPadding(chunks, min, max int) {
 	padChunks.Store(int32(chunks))
 	padMin.Store(int32(min))
@@ -89,7 +98,7 @@ func (w *Writer) WriteChunk(data []byte) error {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	for first := true; first || len(data) > 0; first = false {
-		n := min(len(data), MaxChunk)
+		n := min(len(data), int(chunkMax.Load()))
 		if err := w.write(data[:n], w.padFor(n)); err != nil {
 			return err
 		}

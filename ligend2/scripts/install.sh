@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Ligend v2 — installer and manager for a Linux VPS.
 #
+# Самый простой способ (от root на новом сервере):
+#   curl -fsSL https://raw.githubusercontent.com/ZakharKutikov/ligend/main/ligend2/scripts/install.sh -o install.sh && bash install.sh
+#
 #   bash install.sh                 install / reinstall (interactive)
 #   bash install.sh install --domain vpn.example.com [--email you@mail] [--binary ./ligend-linux-amd64] [--yes]
 #   ligend-ctl info|status|logs|restart|passwd|add NAME|update [binary]|uninstall
@@ -15,6 +18,8 @@ DB=$DATA/ligend.db
 UNIT=/etc/systemd/system/ligend.service
 SVC_USER=ligend
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Откуда скачивать готовый бинарник, если рядом его нет.
+BASE_URL=${LIGEND_BASE_URL:-https://raw.githubusercontent.com/ZakharKutikov/ligend/main/bin}
 
 red()   { printf '\033[31m%s\033[0m\n' "$*"; }
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -66,12 +71,19 @@ find_binary() { # $1 = explicit path or empty
     for f in "${1:-}" "$SCRIPT_DIR/ligend-linux-$arch" "$SCRIPT_DIR/../dist/ligend-linux-$arch" "./ligend-linux-$arch"; do
         [[ -n $f && -f $f ]] && { echo "$f"; return; }
     done
-    if [[ -n ${LIGEND_DOWNLOAD_URL:-} ]]; then
-        local tmp; tmp=$(mktemp)
-        curl -fsSL "${LIGEND_DOWNLOAD_URL//\{arch\}/$arch}" -o "$tmp" || die "не удалось скачать $LIGEND_DOWNLOAD_URL"
-        echo "$tmp"; return
+    local url=${LIGEND_DOWNLOAD_URL:-$BASE_URL/ligend-linux-$arch}
+    url=${url//\{arch\}/$arch}
+    local tmp; tmp=$(mktemp)
+    echo "Скачиваю Ligend ($arch)..." >&2
+    curl -fsSL "$url" -o "$tmp" || die "не удалось скачать $url. Проверьте интернет на сервере или укажите свой файл: --binary PATH"
+    if [[ -z ${LIGEND_DOWNLOAD_URL:-} ]]; then
+        # Проверка целостности: контрольная сумма лежит рядом с бинарником.
+        local want got
+        want=$(curl -fsSL "$BASE_URL/SHA256SUMS" | awk -v f="ligend-linux-$arch" '$2==f{print $1}')
+        got=$(sha256sum "$tmp" | cut -d' ' -f1)
+        [[ -n $want && $want == "$got" ]] || die "контрольная сумма не совпала, файл повреждён; запустите установку ещё раз"
     fi
-    die "не найден бинарник ligend-linux-$arch. Положите его рядом со скриптом или укажите --binary PATH"
+    echo "$tmp"
 }
 
 public_ip() {
@@ -217,6 +229,7 @@ cmd_install() {
         [[ -n $email ]] || { ask "E-mail для Let's Encrypt (можно пусто)" ""; email=$REPLY; }
     fi
 
+    echo
     check_ports
     tune_system
 
@@ -281,6 +294,11 @@ print_summary() {
     echo
     echo " Ключ первого клиента (вставьте в приложение Ligend):"
     echo " $link"
+    echo
+    echo " Что дальше:"
+    echo "   1. Скопируйте ключ выше и вставьте его в приложение Ligend (кнопка «Добавить»)."
+    echo "   2. Откройте панель по ссылке выше, чтобы добавлять других людей."
+    echo "   3. Новый человек: ligend-ctl add ИМЯ"
     echo
     echo " Управление: ligend-ctl info | status | logs | restart | add ИМЯ | passwd | update | uninstall"
     bold "════════════════════════════════════════════════════════"

@@ -22,7 +22,34 @@
 | [`ios/`](ios) | приложение для iOS (SwiftUI + Packet Tunnel), см. [ios/README.md](ios/README.md) |
 | [`legacy-server-v1/`](legacy-server-v1) | старый сервер первой версии протокола, не поддерживается |
 
-## Быстрый старт
+## Установка сервера (для новичков)
+
+Что нужно:
+1. **VPS** с Ubuntu, Debian, CentOS или Alma и доступом по SSH (root).
+2. **Домен**, например `vpn.example.com`. В DNS у него должна быть запись **A** на IP вашего сервера. Если домен в Cloudflare, облачко у записи должно быть серым («только DNS»).
+3. Свободные порты **80 и 443**: на сервере не должно быть другого сайта или VPN на этих портах.
+
+Дальше два шага.
+
+1. Подключитесь к серверу (на Windows: меню «Пуск» → PowerShell):
+
+```
+ssh root@IP_СЕРВЕРА
+```
+
+2. Вставьте эту команду целиком и нажмите Enter:
+
+```
+curl -fsSL https://raw.githubusercontent.com/ZakharKutikov/ligend/main/ligend2/scripts/install.sh -o install.sh && bash install.sh
+```
+
+Скрипт задаст два вопроса: домен и e-mail (e-mail можно оставить пустым). Через минуту-две он напишет адрес панели, логин с паролем и **ключ**. Скопируйте ключ и вставьте его в приложение Ligend.
+
+Потом всё делается командой `ligend-ctl`: `ligend-ctl add ИМЯ` (новый человек), `ligend-ctl update` (обновление), `ligend-ctl info` (показать ключи и адрес).
+
+Подробнее: [ligend2/README.md](ligend2/README.md).
+
+## Сборка из исходников
 
 Нужен Go (версия указана в [`ligend2/go.mod`](ligend2/go.mod)).
 
@@ -30,16 +57,6 @@
 cd ligend2
 bash scripts/build.sh          # бинарники в ligend2/dist
 ```
-
-Установка сервера на VPS (Ubuntu/Debian/CentOS/Alma, нужен домен и свободные порты 80 и 443):
-
-```bash
-scp -r dist root@IP_СЕРВЕРА:/root/ligend
-ssh root@IP_СЕРВЕРА "bash /root/ligend/install.sh"
-```
-
-Скрипт настроит систему, получит сертификат Let's Encrypt и выведет адрес панели и ключ первого клиента.
-Остальное (управление, обновление, настройка клиентов): [ligend2/README.md](ligend2/README.md).
 
 Сборка приложения для Android:
 

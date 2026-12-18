@@ -13,6 +13,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"net/netip"
 	"strings"
 	"sync"
 	"time"
@@ -56,20 +57,49 @@ type backend interface {
 // as direct straight out. The app is excluded from its own VPN, so a plain
 // socket goes out of the real network.
 type proxy struct {
-	be backend
-	r  *route.Router
+	be   backend
+	r    *route.Router
+	dns  *route.DNSGuard // nil: DNS is routed like everything else
+	ipv6 bool           // false: IPv6 that would go through the VPN fails at once
+}
+
+var errNoIPv6 = errors.New("ipv6 is off")
+
+// blockV6 refuses tunnelled IPv6 immediately, so apps fall back to IPv4
+// without waiting for a timeout.
+func (p proxy) blockV6(ip netip.Addr) bool {
+	ip = ip.Unmap()
+	return !p.ipv6 && ip.IsValid() && ip.Is6()
 }
 
 func (p proxy) DialContext(ctx context.Context, m *M.Metadata) (net.Conn, error) {
-	if p.r.Direct(m.DestinationAddress()) {
-		return (&net.Dialer{KeepAlive: 30 * time.Second}).DialContext(ctx, "tcp", m.DestinationAddress())
+	addr := m.DestinationAddress()
+	if p.dns != nil && route.IsDNS(addr) {
+		return p.be.DialTCP(ctx, p.dns.TCP(addr))
 	}
-	return p.be.DialTCP(ctx, m.DestinationAddress())
+	if p.r.Direct(addr) {
+		return (&net.Dialer{KeepAlive: client.KeepAlive()}).DialContext(ctx, "tcp", addr)
+	}
+	if p.blockV6(m.DstIP) {
+		return nil, errNoIPv6
+	}
+	return p.be.DialTCP(ctx, addr)
 }
 
 func (p proxy) DialUDP(m *M.Metadata) (net.PacketConn, error) {
-	if p.r.Direct(m.DestinationAddress()) {
+	addr := m.DestinationAddress()
+	if p.dns != nil && route.IsDNS(addr) {
+		pc, err := p.be.DialUDP(context.Background())
+		if err != nil {
+			return nil, err
+		}
+		return p.dns.UDP(pc), nil
+	}
+	if p.r.Direct(addr) {
 		return net.ListenPacket("udp", "")
+	}
+	if p.blockV6(m.DstIP) {
+		return nil, errNoIPv6
 	}
 	return p.be.DialUDP(context.Background())
 }
@@ -81,6 +111,9 @@ type settings struct {
 	DirectDomains []string      `json:"direct_domains"`
 	ProxyDomains  []string      `json:"proxy_domains"`
 	DirectCIDRs   []string      `json:"direct_cidrs"`
+	DNS           []string      `json:"dns"`     // DNS servers of the VPN interface; the first one also receives all DNS
+	DNSVPN        *bool         `json:"dns_vpn"` // all plain DNS through the VPN (default on)
+	IPv6          bool          `json:"ipv6"`    // send IPv6 through the VPN; off = it fails fast
 	Proto         client.Tuning `json:"proto"`
 }
 
@@ -97,10 +130,25 @@ func SetSettings(js string) error {
 		n.Route = route.ModeSmart
 	}
 	n.Proto = n.Proto.Clean()
+	n.DNS = cleanDNS(n.DNS)
 	mu.Lock()
 	cfg = n
 	mu.Unlock()
 	return nil
+}
+
+// cleanDNS keeps up to four valid addresses; none valid gives the defaults.
+func cleanDNS(in []string) []string {
+	var out []string
+	for _, s := range in {
+		if _, err := netip.ParseAddr(strings.TrimSpace(s)); err == nil && len(out) < 4 {
+			out = append(out, strings.TrimSpace(s))
+		}
+	}
+	if len(out) == 0 {
+		out = []string{"1.1.1.1", "8.8.8.8"}
+	}
+	return out
 }
 
 // NormalizeSettings fills defaults, clamps values and returns the settings as JSON.
@@ -119,6 +167,11 @@ func NormalizeSettings(js string) (string, error) {
 		t := true
 		n.BypassLAN = &t
 	}
+	if n.DNSVPN == nil {
+		t := true
+		n.DNSVPN = &t
+	}
+	n.DNS = cleanDNS(n.DNS)
 	n.Proto = n.Proto.Clean()
 	b, err := json.Marshal(n)
 	return string(b), err
@@ -205,7 +258,11 @@ func Start(links string, fd int, mtu int) error {
 		closeBE()
 		return err
 	}
-	t := tunnel.New(proxy{be, cfg.router()}, statistic.DefaultManager)
+	px := proxy{be: be, r: cfg.router(), ipv6: cfg.IPv6}
+	if cfg.DNSVPN == nil || *cfg.DNSVPN {
+		px.dns = route.NewDNSGuard(cfg.DNS)
+	}
+	t := tunnel.New(px, statistic.DefaultManager)
 	t.SetUDPTimeout(30 * time.Second)
 	t.ProcessAsync()
 	st, err := core.CreateStack(&core.Config{LinkEndpoint: dev, TransportHandler: t})

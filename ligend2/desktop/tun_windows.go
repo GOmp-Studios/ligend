@@ -23,6 +23,7 @@ import (
 	"golang.zx2c4.com/wireguard/windows/tunnel/winipcfg"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
 
+	"github.com/ZakharKutikov/ligend/ligend2/client"
 	"github.com/ZakharKutikov/ligend/ligend2/protocol"
 )
 
@@ -151,7 +152,7 @@ func (d *boundDialer) Dial(ctx context.Context, network, addr string) (net.Conn,
 	var first error
 	for _, ip := range ips {
 		ip = ip.Unmap()
-		nd := net.Dialer{KeepAlive: 30 * time.Second, Control: d.control(ip.Is4())}
+		nd := net.Dialer{KeepAlive: client.KeepAlive(), Control: d.control(ip.Is4())}
 		c, err := nd.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
 		if err == nil {
 			return c, nil

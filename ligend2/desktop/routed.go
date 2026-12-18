@@ -24,9 +24,14 @@ type routed struct {
 	direct client.DialFunc // TCP out of the physical interface
 	// udp opens a UDP socket out of the physical interface; v4 picks the family.
 	udp func(v4 bool) (net.PacketConn, error)
+	// dns, when set, sends all plain DNS through the VPN to one server.
+	dns *route.DNSGuard
 }
 
 func (d *routed) DialTCP(ctx context.Context, addr string) (net.Conn, error) {
+	if d.dns != nil && route.IsDNS(addr) {
+		return d.c.DialTCP(ctx, d.dns.TCP(addr))
+	}
 	if d.r.Direct(addr) {
 		return d.direct(ctx, "tcp", addr)
 	}
@@ -41,6 +46,13 @@ func (d *routed) DialUDP(ctx context.Context) (net.PacketConn, error) {
 
 // dialUDPTo is used by the tunnel adapter, where the destination is known.
 func (d *routed) dialUDPTo(ctx context.Context, addr string, v4 bool) (net.PacketConn, error) {
+	if d.dns != nil && route.IsDNS(addr) {
+		pc, err := d.c.DialUDP(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return d.dns.UDP(pc), nil
+	}
 	if d.udp != nil && d.r.Direct(addr) {
 		return d.udp(v4)
 	}

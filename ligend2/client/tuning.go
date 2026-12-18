@@ -2,6 +2,7 @@ package client
 
 import (
 	"sync/atomic"
+	"time"
 
 	"github.com/ZakharKutikov/ligend/ligend2/protocol"
 )
@@ -24,6 +25,10 @@ type Tuning struct {
 	ProbeTimeoutSec int `json:"probe_timeout"` // auto mode
 	FailLimit       int `json:"fail_limit"`    // errors in 30 s before routes are re-tested
 
+	ChunkKB         int `json:"chunk_kb"`      // data per written chunk, 1..16 KB (smaller = gentler on bad networks)
+	WriteTimeoutSec int `json:"write_timeout"` // a write stuck this long drops the connection
+	TCPKeepAliveSec int `json:"keepalive"`     // TCP keep-alive of direct (not tunnelled) connections
+
 	PadChunks int `json:"pad_chunks"` // first N chunks of each direction are padded
 	PadMin    int `json:"pad_min"`    // padded chunk size range, bytes
 	PadMax    int `json:"pad_max"`
@@ -35,6 +40,7 @@ func DefaultTuning() Tuning {
 		PingIdleSec: 20, PingTimeoutSec: 8, DialTimeoutSec: 8,
 		UploadKB: 1024, UploadParallel: 6,
 		ProbeKB: 32, ProbeTimeoutSec: 8, FailLimit: 3,
+		ChunkKB: 16, WriteTimeoutSec: 20, TCPKeepAliveSec: 30,
 		PadChunks: 8, PadMin: 200, PadMax: 1300,
 	}
 }
@@ -68,6 +74,9 @@ func (t Tuning) Clean() Tuning {
 	t.ProbeKB = clamp(pick(t.ProbeKB, d.ProbeKB), 4, 256)
 	t.ProbeTimeoutSec = clamp(pick(t.ProbeTimeoutSec, d.ProbeTimeoutSec), 3, 30)
 	t.FailLimit = clamp(pick(t.FailLimit, d.FailLimit), 1, 10)
+	t.ChunkKB = clamp(pick(t.ChunkKB, d.ChunkKB), 1, 16)
+	t.WriteTimeoutSec = clamp(pick(t.WriteTimeoutSec, d.WriteTimeoutSec), 5, 120)
+	t.TCPKeepAliveSec = clamp(pick(t.TCPKeepAliveSec, d.TCPKeepAliveSec), 5, 300)
 	t.PadChunks = clamp(t.PadChunks, 0, 64) // 0 is a valid choice: no padding
 	t.PadMin = clamp(t.PadMin, 0, 1400)
 	t.PadMax = clamp(t.PadMax, t.PadMin+1, 3000)
@@ -81,7 +90,11 @@ func SetTuning(t Tuning) {
 	t = t.Clean()
 	tuning.Store(&t)
 	protocol.SetPadding(t.PadChunks, t.PadMin, t.PadMax)
+	protocol.SetChunk(t.ChunkKB << 10)
 }
+
+// KeepAlive is the TCP keep-alive period of direct connections.
+func KeepAlive() time.Duration { return time.Duration(tun().TCPKeepAliveSec) * time.Second }
 
 func tun() Tuning {
 	if p := tuning.Load(); p != nil {

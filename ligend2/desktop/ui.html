@@ -464,6 +464,7 @@ async function openSettings(){
   <div class="sgroup" id="grp-route"><h3>Маршрут</h3><p>Куда идёт трафик: напрямую или через VPN.</p>
     <div class="f"><div class="t"><div class="l">Что отправлять через VPN</div><div class="d" id="routeDesc"></div></div>${segHTML("segRoute",[["smart","Умный"],["all","Весь трафик"]],S.route)}</div>
     ${sw("bypass_lan","Локальная сеть напрямую","Роутер, принтеры, 192.168.x.x")}
+    ${sw("dns_vpn","Весь DNS через VPN","Запросы к DNS провайдера уходят в туннель: так провайдер не видит, какие сайты вы открываете")}
     ${area("direct_domains","Всегда напрямую","Домены, по одному в строке","example.com")}
     ${area("proxy_domains","Всегда через VPN","Сильнее списка «напрямую» и правила для РФ","example.org")}
     ${area("direct_cidrs","Адреса напрямую","IP или подсети CIDR","203.0.113.0/24")}
@@ -480,6 +481,10 @@ async function openSettings(){
       ${sw("ipv6","IPv6 через туннель","Выключено: IPv6 идёт мимо VPN")}
     </details>
   </div>`}
+  ${NATIVE?`<div class="sgroup"><h3>Сеть</h3>
+    ${sw("ipv6","IPv6 через VPN","Выключено: IPv6-соединения сразу обрываются, и приложения быстро переходят на IPv4. Включайте, только если сервер поддерживает IPv6")}
+    <div class="f col"><div><div class="l">DNS туннеля</div><div class="d">До четырёх адресов, первый получает все DNS-запросы</div></div><textarea data-area="dns" spellcheck="false">${esc(lines(S.dns))}</textarea></div>
+  </div>`:""}
   <div class="sgroup"><h3>Протокол Ligend</h3><p>Менять стоит, только если что-то не работает. Применяется при следующем подключении.</p>
     ${sel("proto.fingerprint","TLS-отпечаток","Под какой браузер маскируется рукопожатие",FP)}
     ${sel("proto.mode","Режим передачи","Авто сам выбирает быстрее",TMODE)}
@@ -491,6 +496,9 @@ async function openSettings(){
       ${rng("proto.ping_timeout","Ожидание ответа на проверку","",3,60,1,"с")}
       ${rng("proto.dial_timeout","Ожидание подключения","TCP и TLS",3,30,1,"с")}
       ${rng("proto.fail_limit","Ошибок до перепроверки","За 30 секунд",1,10,1)}
+      ${rng("proto.write_timeout","Зависшая запись","Через сколько секунд обрывать соединение",5,120,1,"с")}
+      ${rng("proto.chunk_kb","Размер порции данных","Меньше: мягче для плохой сети, но больше служебных данных",1,16,1,"КБ")}
+      ${rng("proto.keepalive","Поддержка прямых соединений","Для трафика мимо VPN",5,300,5,"с")}
     </details>
     <details class="adv"><summary>Режим «Раздельно»</summary>
       ${rng("proto.upload_kb","Размер одной отправки","",64,2048,64,"КБ")}

@@ -13,8 +13,8 @@ import (
 // by sequence number before being fed to the tunnel.
 
 const (
-	splitMaxBody     = 1 << 20
-	splitMaxBuffered = 4 << 20
+	splitMaxBody     = 4 << 20 // above the largest client upload (Tuning.UploadKB max 2048)
+	splitMaxBuffered = 16 << 20
 	splitMaxAhead    = 64
 	splitOrphanTTL   = 30 * time.Second
 )
